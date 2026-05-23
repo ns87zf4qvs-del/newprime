@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>The Prime Era</title>
+    <style>
+        :root {
+            --bg: #0b0b0d;
+            --surface: #151518;
+            --surface-light: #1c1c20;
+            --text: #e4e4e6;
+            --text-secondary: #8e8e93;
+            --accent: #d4a853;
+            --accent-dim: rgba(212, 168, 83, 0.12);
+            --border: rgba(255, 255, 255, 0.06);
+            --danger: #c44;
+            --nav-height: 82px;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+            --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: var(--font);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            height: 100%;
+            max-height: 932px;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+        }
+
+        @media (min-width: 431px) {
+            .app-container {
+                border-radius: 44px;
+                height: 92vh;
+                max-height: 880px;
+            }
+        }
+
+        .status-bar-spacer {
+            height: 54px;
+            flex-shrink: 0;
+        }
+
+        .header {
+            flex-shrink: 0;
+            padding: 0 24px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text);
+        }
+        .header-title span {
+            color: var(--accent);
+        }
+        .header-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            letter-spacing: 0.3px;
+            font-weight: 400;
+            text-transform: uppercase;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 0 24px 20px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .main-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .section {
+            display: none;
+            animation: fadeSlideIn 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        .list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .list-item:last-child {
+            border-bottom: none;
+        }
+        .list-item .text-block {
+            flex: 1;
+            margin-right: 12px;
+        }
+        .list-item .title {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .list-item .sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .delete-btn {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-left: 6px;
+        }
+        .delete-btn:active {
+            background: var(--danger);
+            color: #fff;
+        }
+        .edit-btn {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .edit-btn:active {
+            background: var(--accent-dim);
+        }
+
+        .add-btn {
+            background: transparent;
+            border: 1px dashed var(--accent);
+            color: var(--accent);
+            border-radius: 16px;
+            padding: 10px 16px;
+            font-weight: 500;
+            font-size: 14px;
+            width: 100%;
+            margin-top: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .add-btn:active {
+            background: var(--accent-dim);
+            border-style: solid;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .input-group input,
+        .input-group textarea {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+        .input-group input:focus,
+        .input-group textarea:focus {
+            border-color: var(--accent);
+        }
+        .input-group textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .search-box {
+            margin-bottom: 12px;
+        }
+        .search-box input {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 16px;
+            color: var(--text);
+            font-size: 14px;
+            width: 100%;
+            outline: none;
+        }
+        .search-box input:focus {
+            border-color: var(--accent);
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .tag {
+            background: var(--accent-dim);
+            color: var(--accent);
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid var(--accent);
+            text-transform: lowercase;
+        }
+
+        .month-selector {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 8px 12px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+        }
+        .month-selector button {
+            background: transparent;
+            border: none;
+            color: var(--accent);
+            font-size: 18px;
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+        .month-selector .month-label {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .habit-check,
+        .note-check {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+            margin-right: 10px;
+        }
+        .habit-check.done,
+        .note-check.done {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .habit-check.done::after,
+        .note-check.done::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 9px;
+            width: 6px;
+            height: 12px;
+            border: solid #0b0b0d;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .bottom-nav {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 8px 8px calc(8px + var(--safe-bottom));
+            border-radius: 28px 28px 0 0;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 6px;
+            cursor: pointer;
+            border-radius: 16px;
+            min-width: 56px;
+            user-select: none;
+        }
+        .nav-item .nav-icon {
+            font-size: 20px;
+            opacity: 0.5;
+        }
+        .nav-item.active .nav-icon {
+            opacity: 1;
+        }
+        .nav-item .nav-label {
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+        .nav-item.active .nav-label {
+            color: var(--accent);
+        }
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            top: -9px;
+            width: 18px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="status-bar-spacer"></div>
+
+        <div class="header">
+            <div>
+                <div class="header-title">The <span>Prime</span> Era</div>
+                <div class="header-subtitle">Твой путь к лучшей версии</div>
+            </div>
+            <div style="font-size:24px;opacity:0.7;">◈</div>
+        </div>
+
+        <div class="main-content" id="mainContent">
+            <!-- Заметки -->
+            <div class="section active" id="section-notes">
+                <div id="notes-container"></div>
+                <button class="add-btn" id="addNoteBtn">+ Новая заметка</button>
+                <div class="input-group" id="noteForm" style="display:none;">
+                    <input type="text" id="noteText" placeholder="Текст заметки">
+                    <button class="add-btn" id="saveNoteBtn">Сохранить</button>
+                </div>
+            </div>
+
+            <!-- Цели (с редактированием) -->
+            <div class="section" id="section-goals">
+                <div id="goals-container"></div>
+                <button class="add-btn" id="addGoalBtn">+ Добавить цель</button>
+                <div class="input-group" id="goalForm" style="display:none;">
+                    <input type="text" id="goalText" placeholder="Описание цели">
+                    <input type="date" id="goalDate">
+                    <button class="add-btn" id="saveGoalBtn">Сохранить</button>
+                </div>
+                <!-- Скрытая форма для редактирования цели -->
+                <div class="input-group" id="goalEditForm" style="display:none;">
+                    <input type="text" id="editGoalText" placeholder="Новый текст цели">
+                    <input type="date" id="editGoalDate">
+                    <button class="add-btn" id="updateGoalBtn">Обновить</button>
+                    <button class="add-btn" id="cancelEditGoalBtn" style="border-color:var(--text-secondary); color:var(--text-secondary);">Отмена</button>
+                </div>
+            </div>
+
+            <!-- Цитаты -->
+            <div class="section" id="section-quotes">
+                <div id="quotes-container"></div>
+                <button class="add-btn" id="addQuoteBtn">+ Добавить цитату</button>
+                <div class="input-group" id="quoteForm" style="display:none;">
+                    <textarea id="quoteText" placeholder="Текст цитаты"></textarea>
+                    <input type="text" id="quoteAuthor" placeholder="Автор (необязательно)">
+                    <button class="add-btn" id="saveQuoteBtn">Сохранить</button>
+                </div>
+            </div>
+
+            <!-- Привычки -->
+            <div class="section" id="section-habits">
+                <div class="month-selector" id="monthSelector">
+                    <button id="prevMonthBtn">‹</button>
+                    <span class="month-label" id="currentMonthLabel"></span>
+                    <button id="nextMonthBtn">›</button>
+                </div>
+                <div id="habits-container"></div>
+                <button class="add-btn" id="addHabitBtn">+ Новая привычка</button>
+                <div class="input-group" id="habitForm" style="display:none;">
+                    <input type="text" id="habitName" placeholder="Название привычки">
+                    <button class="add-btn" id="saveHabitBtn">Добавить</button>
+                </div>
+            </div>
+
+            <!-- Менталка -->
+            <div class="section" id="section-health">
+                <div class="search-box">
+                    <input type="text" id="mentalSearch" placeholder="Поиск по заголовку или тегам">
+                </div>
+                <div id="mental-container"></div>
+                <button class="add-btn" id="addMentalBtn">+ Добавить заметку</button>
+                <div class="input-group" id="mentalForm" style="display:none;">
+                    <input type="text" id="mentalTitle" placeholder="Заголовок">
+                    <textarea id="mentalDesc" placeholder="Описание"></textarea>
+                    <input type="text" id="mentalTags" placeholder="Теги (через запятую)">
+                    <button class="add-btn" id="saveMentalBtn">Сохранить</button>
+                </div>
+            </div>
+        </div>
+
+        <nav class="bottom-nav" id="bottomNav">
+            <div class="nav-item active" data-section="notes"><span class="nav-icon">📝</span><span class="nav-label">Заметки</span></div>
+            <div class="nav-item" data-section="goals"><span class="nav-icon">🎯</span><span class="nav-label">Цели</span></div>
+            <div class="nav-item" data-section="quotes"><span class="nav-icon">💬</span><span class="nav-label">Цитаты</span></div>
+            <div class="nav-item" data-section="habits"><span class="nav-icon">🔄</span><span class="nav-label">Привычки</span></div>
+            <div class="nav-item" data-section="health"><span class="nav-icon">🧠</span><span class="nav-label">Менталка</span></div>
+        </nav>
+    </div>
+
+    <script>
+        (function() {
+            const STORAGE_NOTES = 'prime_notes';
+            const STORAGE_GOALS = 'prime_goals';
+            const STORAGE_QUOTES = 'prime_quotes';
+            const STORAGE_HABITS = 'prime_habits';
+            const STORAGE_MENTAL = 'prime_mental';
+
+            let notes = [];
+            let goals = [];
+            let quotes = [];
+            let habitsData = {};
+            let mental = [];
+            let currentMonth = new Date().toISOString().slice(0,7);
+            let editingGoalIndex = null; // для редактирования цели
+
+            function loadData() {
+                try {
+                    notes = JSON.parse(localStorage.getItem(STORAGE_NOTES)) || [];
+                    goals = JSON.parse(localStorage.getItem(STORAGE_GOALS)) || [];
+                    quotes = JSON.parse(localStorage.getItem(STORAGE_QUOTES)) || [];
+                    habitsData = JSON.parse(localStorage.getItem(STORAGE_HABITS)) || {};
+                    mental = JSON.parse(localStorage.getItem(STORAGE_MENTAL)) || [];
+                } catch(e) {
+                    notes=[]; goals=[]; quotes=[]; habitsData={}; mental=[];
+                }
+                if (!habitsData[currentMonth]) habitsData[currentMonth] = [];
+            }
+
+            function saveNotes() { localStorage.setItem(STORAGE_NOTES, JSON.stringify(notes)); }
+            function saveGoals() { localStorage.setItem(STORAGE_GOALS, JSON.stringify(goals)); }
+            function saveQuotes() { localStorage.setItem(STORAGE_QUOTES, JSON.stringify(quotes)); }
+            function saveHabits() { localStorage.setItem(STORAGE_HABITS, JSON.stringify(habitsData)); }
+            function saveMental() { localStorage.setItem(STORAGE_MENTAL, JSON.stringify(mental)); }
+
+            function escapeHtml(text) {
+                return String(text).replace(/[&<>"]/g, function(m) {
+                    if (m === '&') return '&amp;';
+                    if (m === '<') return '&lt;';
+                    if (m === '>') return '&gt;';
+                    if (m === '"') return '&quot;';
+                    return m;
+                });
+            }
+
+            // --- Notes ---
+            function renderNotes() {
+                const container = document.getElementById('notes-container');
+                if (!container) return;
+                if (notes.length === 0) {
+                    container.innerHTML = '<div style="color:var(--text-secondary); padding:20px; text-align:center;">Пока нет заметок</div>';
+                    return;
+                }
+                container.innerHTML = notes.map((n, idx) => `
+                    <div class="section-card">
+                        <div class="list-item">
+                            <div class="note-check ${n.done ? 'done' : ''}" data-note-index="${idx}"></div>
+                            <div class="text-block" style="text-decoration:${n.done ? 'line-through' : 'none'}; opacity:${n.done ? 0.6 : 1};">
+                                ${escapeHtml(n.text)}
+                            </div>
+                            <button class="delete-btn" data-note-del="${idx}">Удалить</button>
+                        </div>
+                    </div>
+                `).join('');
+                document.querySelectorAll('[data-note-index]').forEach(check => {
+                    check.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.noteIndex);
+                        notes[idx].done = !notes[idx].done;
+                        saveNotes();
+                        renderNotes();
+                    });
+                });
+                document.querySelectorAll('[data-note-del]').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.noteDel);
+                        notes.splice(idx,1);
+                        saveNotes();
+                        renderNotes();
+                    });
+                });
+            }
+
+            // --- Goals (with edit) ---
+            function showGoalEditForm(idx) {
+                const goal = goals[idx];
+                if (!goal) return;
+                editingGoalIndex = idx;
+                const editText = document.getElementById('editGoalText');
+                const editDate = document.getElementById('editGoalDate');
+                if (editText) editText.value = goal.text;
+                if (editDate) editDate.value = goal.deadline || '';
+                const form = document.getElementById('goalEditForm');
+                const addForm = document.getElementById('goalForm');
+                if (form) form.style.display = 'flex';
+                if (addForm) addForm.style.display = 'none';
+            }
+
+            function hideGoalEditForm() {
+                editingGoalIndex = null;
+                const form = document.getElementById('goalEditForm');
+                if (form) form.style.display = 'none';
+                const addForm = document.getElementById('goalForm');
+                if (addForm) addForm.style.display = 'none';
+            }
+
+            function renderGoals() {
+                const container = document.getElementById('goals-container');
+                if (!container) return;
+                if (goals.length === 0) {
+                    container.innerHTML = '<div style="color:var(--text-secondary); padding:20px; text-align:center;">Пока нет целей</div>';
+                    return;
+                }
+                container.innerHTML = goals.map((g, idx) => `
+                    <div class="section-card">
+                        <div class="list-item">
+                            <div class="text-block">
+                                <div class="title">${escapeHtml(g.text)}</div>
+                                ${g.deadline ? `<div class="sub">📅 ${g.deadline}</div>` : ''}
+                            </div>
+                            <div>
+                                <button class="edit-btn" data-goal-edit="${idx}">Ред</button>
+                                <button class="delete-btn" data-goal-del="${idx}">Удалить</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                document.querySelectorAll('[data-goal-edit]').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.goalEdit);
+                        showGoalEditForm(idx);
+                    });
+                });
+                document.querySelectorAll('[data-goal-del]').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.goalDel);
+                        goals.splice(idx,1);
+                        saveGoals();
+                        renderGoals();
+                    });
+                });
+            }
+
+            // --- Quotes ---
+            function renderQuotes() {
+                const container = document.getElementById('quotes-container');
+                if (!container) return;
+                if (quotes.length === 0) {
+                    container.innerHTML = '<div style="color:var(--text-secondary); padding:20px; text-align:center;">Пока нет цитат</div>';
+                    return;
+                }
+                container.innerHTML = quotes.map((q, idx) => `
+                    <div class="section-card" style="position:relative;">
+                        <div style="font-size:16px; font-style:italic; margin-bottom:8px;">“${escapeHtml(q.text)}”</div>
+                        ${q.author ? `<div style="color:var(--text-secondary); font-size:13px;">— ${escapeHtml(q.author)}</div>` : ''}
+                        <button class="delete-btn" style="position:absolute; top:12px; right:12px;" data-quote-index="${idx}">Удалить</button>
+                    </div>
+                `).join('');
+                document.querySelectorAll('[data-quote-index]').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.quoteIndex);
+                        quotes.splice(idx,1);
+                        saveQuotes();
+                        renderQuotes();
+                    });
+                });
+            }
+
+            // --- Habits ---
+            function renderHabits() {
+                const container = document.getElementById('habits-container');
+                const label = document.getElementById('currentMonthLabel');
+                if (!container || !label) return;
+                const [year, month] = currentMonth.split('-');
+                label.textContent = `${getMonthName(parseInt(month))} ${year}`;
+                const habits = habitsData[currentMonth] || [];
+                if (habits.length === 0) {
+                    container.innerHTML = '<div style="color:var(--text-secondary); padding:20px; text-align:center;">Нет привычек на этот месяц</div>';
+                    return;
+                }
+                container.innerHTML = habits.map((h, idx) => `
+                    <div class="section-card">
+                        <div class="list-item">
+                            <span class="title">${escapeHtml(h.name)}</span>
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <div class="habit-check ${h.done ? 'done' : ''}" data-habit-index="${idx}"></div>
+                                <button class="delete-btn" data-habit-del="${idx}">Удалить</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                document.querySelectorAll('[data-habit-index]').forEach(check => {
+                    check.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.habitIndex);
+                        habitsData[currentMonth][idx].done = !habitsData[currentMonth][idx].done;
+                        saveHabits();
+                        renderHabits();
+                    });
+                });
+                document.querySelectorAll('[data-habit-del]').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.habitDel);
+                        habitsData[currentMonth].splice(idx,1);
+                        saveHabits();
+                        renderHabits();
+                    });
+                });
+            }
+
+            function getMonthName(monthNum) {
+                const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+                return months[monthNum-1] || '';
+            }
+
+            // --- Mental ---
+            let mentalFilter = '';
+            function renderMental() {
+                const container = document.getElementById('mental-container');
+                if (!container) return;
+                const filtered = mental.filter(m => {
+                    if (!mentalFilter) return true;
+                    const search = mentalFilter.toLowerCase();
+                    const inTitle = m.title && m.title.toLowerCase().includes(search);
+                    const inDesc = m.description && m.description.toLowerCase().includes(search);
+                    const inTags = m.tags && m.tags.some(t => t.toLowerCase().includes(search));
+                    return inTitle || inDesc || inTags;
+                });
+                if (filtered.length === 0) {
+                    container.innerHTML = '<div style="color:var(--text-secondary); padding:20px; text-align:center;">Ничего не найдено</div>';
+                    return;
+                }
+                container.innerHTML = filtered.map((m, idx) => {
+                    const realIdx = mental.indexOf(m);
+                    const tagsHtml = m.tags && m.tags.length > 0 ? `<div class="tags">${m.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>` : '';
+                    return `
+                        <div class="section-card">
+                            <div class="list-item">
+                                <div class="text-block">
+                                    <div class="title">${escapeHtml(m.title)}</div>
+                                    ${m.description ? `<div class="sub">${escapeHtml(m.description)}</div>` : ''}
+                                    ${tagsHtml}
+                                </div>
+                                <button class="delete-btn" data-mental-index="${realIdx}">Удалить</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                document.querySelectorAll('[data-mental-index]').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.mentalIndex);
+                        mental.splice(idx,1);
+                        saveMental();
+                        renderMental();
+                    });
+                });
+            }
+
+            // --- Event handlers ---
+            function setupAddButtons() {
+                // Notes
+                document.getElementById('addNoteBtn')?.addEventListener('click', ()=>{
+                    document.getElementById('noteForm').style.display = 'block';
+                });
+                document.getElementById('saveNoteBtn')?.addEventListener('click', ()=>{
+                    const text = document.getElementById('noteText').value.trim();
+                    if (!text) return;
+                    notes.push({ id: Date.now(), text, done: false });
+                    saveNotes();
+                    renderNotes();
+                    document.getElementById('noteText').value = '';
+                    document.getElementById('noteForm').style.display = 'none';
+                });
+
+                // Goals - добавить новую
+                document.getElementById('addGoalBtn')?.addEventListener('click', ()=>{
+                    document.getElementById('goalForm').style.display = 'block';
+                    hideGoalEditForm(); // скрыть форму редактирования, если открыта
+                });
+                document.getElementById('saveGoalBtn')?.addEventListener('click', ()=>{
+                    const text = document.getElementById('goalText').value.trim();
+                    const date = document.getElementById('goalDate').value;
+                    if (!text) return;
+                    goals.push({ text, deadline: date });
+                    saveGoals();
+                    renderGoals();
+                    document.getElementById('goalText').value = '';
+                    document.getElementById('goalDate').value = '';
+                    document.getElementById('goalForm').style.display = 'none';
+                });
+
+                // Редактирование цели: кнопка Обновить
+                document.getElementById('updateGoalBtn')?.addEventListener('click', ()=>{
+                    if (editingGoalIndex !== null && goals[editingGoalIndex]) {
+                        const newText = document.getElementById('editGoalText').value.trim();
+                        if (!newText) return;
+                        const newDate = document.getElementById('editGoalDate').value;
+                        goals[editingGoalIndex].text = newText;
+                        goals[editingGoalIndex].deadline = newDate;
+                        saveGoals();
+                        renderGoals();
+                        hideGoalEditForm();
+                    }
+                });
+                document.getElementById('cancelEditGoalBtn')?.addEventListener('click', ()=>{
+                    hideGoalEditForm();
+                });
+
+                // Quotes
+                document.getElementById('addQuoteBtn')?.addEventListener('click', ()=>{
+                    document.getElementById('quoteForm').style.display = 'block';
+                });
+                document.getElementById('saveQuoteBtn')?.addEventListener('click', ()=>{
+                    const text = document.getElementById('quoteText').value.trim();
+                    const author = document.getElementById('quoteAuthor').value.trim();
+                    if (!text) return;
+                    quotes.push({ text, author });
+                    saveQuotes();
+                    renderQuotes();
+                    document.getElementById('quoteText').value = '';
+                    document.getElementById('quoteAuthor').value = '';
+                    document.getElementById('quoteForm').style.display = 'none';
+                });
+
+                // Habits
+                document.getElementById('addHabitBtn')?.addEventListener('click', ()=>{
+                    document.getElementById('habitForm').style.display = 'block';
+                });
+                document.getElementById('saveHabitBtn')?.addEventListener('click', ()=>{
+                    const name = document.getElementById('habitName').value.trim();
+                    if (!name) return;
+                    if (!habitsData[currentMonth]) habitsData[currentMonth] = [];
+                    habitsData[currentMonth].push({ id: Date.now(), name, done: false });
+                    saveHabits();
+                    renderHabits();
+                    document.getElementById('habitName').value = '';
+                    document.getElementById('habitForm').style.display = 'none';
+                });
+
+                // Mental
+                document.getElementById('addMentalBtn')?.addEventListener('click', ()=>{
+                    document.getElementById('mentalForm').style.display = 'block';
+                });
+                document.getElementById('saveMentalBtn')?.addEventListener('click', ()=>{
+                    const title = document.getElementById('mentalTitle').value.trim();
+                    const desc = document.getElementById('mentalDesc').value.trim();
+                    const tagsStr = document.getElementById('mentalTags').value.trim();
+                    const tags = tagsStr ? tagsStr.split(',').map(t => t.trim()).filter(Boolean) : [];
+                    if (!title) return;
+                    mental.push({ id: Date.now(), title, description: desc, tags });
+                    saveMental();
+                    renderMental();
+                    document.getElementById('mentalTitle').value = '';
+                    document.getElementById('mentalDesc').value = '';
+                    document.getElementById('mentalTags').value = '';
+                    document.getElementById('mentalForm').style.display = 'none';
+                });
+            }
+
+            function setupSearch() {
+                const mentalSearch = document.getElementById('mentalSearch');
+                if (mentalSearch) {
+                    mentalSearch.addEventListener('input', function() {
+                        mentalFilter = this.value;
+                        renderMental();
+                    });
+                }
+            }
+
+            function setupMonthNavigation() {
+                document.getElementById('prevMonthBtn')?.addEventListener('click', ()=>{
+                    const [year, month] = currentMonth.split('-').map(Number);
+                    const prev = new Date(year, month-2, 1);
+                    currentMonth = prev.toISOString().slice(0,7);
+                    if (!habitsData[currentMonth]) habitsData[currentMonth] = [];
+                    renderHabits();
+                });
+                document.getElementById('nextMonthBtn')?.addEventListener('click', ()=>{
+                    const [year, month] = currentMonth.split('-').map(Number);
+                    const next = new Date(year, month, 1);
+                    currentMonth = next.toISOString().slice(0,7);
+                    if (!habitsData[currentMonth]) habitsData[currentMonth] = [];
+                    renderHabits();
+                });
+            }
+
+            function setupNavigation() {
+                const navItems = document.querySelectorAll('.nav-item');
+                const sections = document.querySelectorAll('.section');
+                const mainContent = document.getElementById('mainContent');
+                navItems.forEach(item => {
+                    item.addEventListener('click', function() {
+                        const sectionId = this.dataset.section;
+                        navItems.forEach(n => n.classList.remove('active'));
+                        this.classList.add('active');
+                        sections.forEach(s => s.classList.remove('active'));
+                        const target = document.getElementById('section-' + sectionId);
+                        if (target) target.classList.add('active');
+                        mainContent.scrollTop = 0;
+                        if (navigator.vibrate) navigator.vibrate(4);
+                        // при смене раздела скрываем формы редактирования/добавления
+                        if (sectionId !== 'goals') hideGoalEditForm();
+                        const goalForm = document.getElementById('goalForm');
+                        if (goalForm && sectionId !== 'goals') goalForm.style.display = 'none';
+                        const quoteForm = document.getElementById('quoteForm');
+                        if (quoteForm && sectionId !== 'quotes') quoteForm.style.display = 'none';
+                        const habitForm = document.getElementById('habitForm');
+                        if (habitForm && sectionId !== 'habits') habitForm.style.display = 'none';
+                        const mentalForm = document.getElementById('mentalForm');
+                        if (mentalForm && sectionId !== 'health') mentalForm.style.display = 'none';
+                        const noteForm = document.getElementById('noteForm');
+                        if (noteForm && sectionId !== 'notes') noteForm.style.display = 'none';
+                    });
+                });
+            }
+
+            // Init
+            loadData();
+            renderNotes();
+            renderGoals();
+            renderQuotes();
+            renderHabits();
+            renderMental();
+            setupAddButtons();
+            setupSearch();
+            setupMonthNavigation();
+            setupNavigation();
+        })();
+    </script>
+</body>
+</html>
